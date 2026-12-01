@@ -11,7 +11,7 @@ Create songs from a short description or your own lyrics through Ace Data Cloud.
 
 ![Copy the API key from General Application using the button marked 1](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-3. Save the copied key in your terminal. The examples add the `Bearer` prefix in the HTTP header.
+3. Save the copied key in your terminal. The examples add the `Bearer` prefix in the HTTP header. See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en) for permissions and optional restricted keys; async requests also need task-query access.
 
 ```bash
 export ACEDATACLOUD_API_KEY='YOUR_API_KEY'
@@ -29,14 +29,14 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/suno/audio
   "action": "generate",
   "model": "chirp-v6",
   "custom": false,
-  "prompt": "An uplifting acoustic folk song about a new beginning, with warm vocals",
+  "prompt": "A song for Christmas",
   "async": true
 }'
 ```
 
 ### Submission response JSON
 
-The following JSON examples illustrate the documented fields. IDs, timestamps and output URLs are placeholders. Use the values returned by your own request.
+The task envelopes below illustrate submission and polling with placeholder `TASK_ID` and `TRACE_ID` values. The completed song fields are excerpts from the recorded v6 example in the [audio guide](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en). Use the task ID and song URLs returned by your own request.
 
 ```json
 {
@@ -61,13 +61,13 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/suno/tasks
 {
   "id": "TASK_ID",
   "type": "audios",
-  "created_at": 1790000000,
+  "created_at": 1796115741.863,
   "trace_id": "TRACE_ID",
   "request": {
     "action": "generate",
     "model": "chirp-v6",
     "custom": false,
-    "prompt": "An uplifting acoustic folk song about a new beginning, with warm vocals",
+    "prompt": "A song for Christmas",
     "async": true
   },
   "finished_at": null
@@ -82,35 +82,37 @@ Query again after a few seconds while processing continues.
 {
   "id": "TASK_ID",
   "type": "audios",
-  "created_at": 1790000000,
+  "created_at": 1796115741.863,
   "trace_id": "TRACE_ID",
   "request": {
     "action": "generate",
     "model": "chirp-v6",
     "custom": false,
-    "prompt": "An uplifting acoustic folk song about a new beginning, with warm vocals",
+    "prompt": "A song for Christmas",
     "async": true
   },
-  "finished_at": 1790000045,
-  "elapsed": 45,
+  "finished_at": 1796115800.404,
+  "elapsed": 58.541,
   "response": {
     "success": true,
     "task_id": "TASK_ID",
     "trace_id": "TRACE_ID",
     "data": [
       {
-        "id": "AUDIO_ID_1",
+        "id": "15b56d7a-1ad1-4dc6-bc74-79b102caceeb",
         "model": "chirp-v6",
         "state": "succeeded",
-        "title": "A New Beginning",
-        "audio_url": "https://media.example.com/song-1.mp3"
+        "title": "Room for One More Chair",
+        "audio_url": "https://cdn.acedata2.cloud/suno/15b56d7a-1ad1-4dc6-bc74-79b102caceeb.mp3",
+        "duration": 231.96
       },
       {
-        "id": "AUDIO_ID_2",
+        "id": "555bf85a-907c-4573-b6f3-e816c04aabb9",
         "model": "chirp-v6",
         "state": "succeeded",
-        "title": "A New Beginning",
-        "audio_url": "https://media.example.com/song-2.mp3"
+        "title": "Always Room for More",
+        "audio_url": "https://cdn.acedata2.cloud/suno/555bf85a-907c-4573-b6f3-e816c04aabb9.mp3",
+        "duration": 231.2
       }
     ]
   }
@@ -120,6 +122,16 @@ Query again after a few seconds while processing continues.
 Continue while `finished_at` is null or absent. When the task finishes, inspect `response.success` and the result state. On success, open `response.data[*].audio_url`. On failure, inspect `response.error` and retain the original task ID for support.
 
 Keep querying the original task after a timeout or page reload. Submit again when you intend to start another generation.
+
+## Model selection
+
+| Model | Use |
+| --- | --- |
+| `chirp-v6` | Default for general song generation and editing |
+| `chirp-v6-wild` | Experimental styles and arrangements |
+| `chirp-v6-mini` | Fast iteration on ideas |
+
+Omitting `model` on `/suno/audios` defaults to `chirp-v6`; new integrations should use the v6 family. Existing integrations can keep their previous aliases and rates. In custom mode, v6 accepts lyrics up to 5,000 characters, styles up to 1,000 characters, and titles up to 100 characters. Simple mode accepts a `prompt` up to 500 characters. A requested `duration` is a hint, not a guaranteed length; use each returned song's actual `duration`.
 
 ## APIs and Guides
 
@@ -131,7 +143,7 @@ Explore the supported endpoints and integration guides for Suno Music Generation
 | [Suno Persona API](https://platform.acedata.cloud/documents/suno-persona?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/persona` | [Suno Persona API Integration Guide](https://platform.acedata.cloud/documents/suno-persona-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | [Suno MP4 API](https://platform.acedata.cloud/documents/suno-mp4?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/mp4` | [Suno MP4 API Integration Guide](https://platform.acedata.cloud/documents/suno-mp4-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | [Suno Vox API](https://platform.acedata.cloud/documents/suno-vox?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/vox` | [Suno Vox API Integration Guide](https://platform.acedata.cloud/documents/suno-vox-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| [$t(document_title_suno_timing_generation_api)](https://platform.acedata.cloud/documents/suno-timing?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/timing` | [Suno Timing API Integration Guide](https://platform.acedata.cloud/documents/suno-timing-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
+| [Suno Timing API](https://platform.acedata.cloud/documents/suno-timing?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/timing` | [Suno Timing API Integration Guide](https://platform.acedata.cloud/documents/suno-timing-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | [Suno Wav API](https://platform.acedata.cloud/documents/suno-wav?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/wav` | [Suno Wav API Integration Guide](https://platform.acedata.cloud/documents/suno-wav-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | [Suno MIDI API](https://platform.acedata.cloud/documents/suno-midi?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/midi` | [Suno MIDI API Integration Guide](https://platform.acedata.cloud/documents/suno-midi-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | [Suno Style Generation API](https://platform.acedata.cloud/documents/suno-style?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/style` | [Suno Style API Integration Guide](https://platform.acedata.cloud/documents/suno-style-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
@@ -139,12 +151,12 @@ Explore the supported endpoints and integration guides for Suno Music Generation
 | [Suno MashupLyrics Generation API](https://platform.acedata.cloud/documents/suno-mashup-lyrics?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/mashup-lyrics` | [Suno Mashup Lyrics Generation API Integration Guide](https://platform.acedata.cloud/documents/suno-mashup-lyrics-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | [Suno Tasks API](https://platform.acedata.cloud/documents/suno-tasks?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/tasks` | [Suno Tasks API Integration Guide](https://platform.acedata.cloud/documents/suno-tasks-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
 | [Suno Upload API](https://platform.acedata.cloud/documents/suno-upload?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/upload` | [Suno Upload API Integration Guide](https://platform.acedata.cloud/documents/suno-upload-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) |
-| [Suno Audio Availability Check API (Beta)](https://platform.acedata.cloud/documents/suno-availability?utm_source=github) | `/suno/availability` | [Audio availability precheck](docs/suno_audios_generation_api_integration_guide.md#audio-availability-precheck-beta) |
+| [Suno Audio and Voice Availability Check API (Beta)](https://platform.acedata.cloud/documents/suno-availability?utm_source=github) | `/suno/availability` | [Audio availability precheck](docs/suno_audios_generation_api_integration_guide.md#audio-availability-precheck-beta) |
 | [Suno Studio Projects API (Beta)](https://platform.acedata.cloud/documents/suno-projects?utm_source=github&utm_medium=referral&utm_campaign=evergreen) | `/suno/projects` | [Project workflow](#studio-projects-beta) |
 
 ## MP3 export
 
-Use `POST /suno/mp3` with the completed song's `audio_id`. Set `async=true` to receive a task ID and poll `/suno/tasks`; use the final returned `audio_url`. See the [MP3 integration guide](https://platform.acedata.cloud/documents/suno-mp3-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
+Use `POST /suno/mp3` with the completed song's `audio_id`. Set `async=true` to receive a task ID and poll `/suno/tasks`; after completion and `response.success: true`, download `response.data[0].file_url`. Synchronous responses and callbacks use `data[0].file_url`. See the [MP3 integration guide](https://platform.acedata.cloud/documents/suno-mp3-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen).
 
 Suno AI music and lyrics generation service.
 
@@ -182,7 +194,7 @@ For a voice created through `/suno/voices`, first upload the original song to `/
 
 ### Audio availability check (Beta)
 
-Before an extension or cover, optionally call `POST /suno/availability` with the completed song's UUID as `audio_id`, not its `task_id`. The check requires a Bearer API token, returns synchronously, and currently consumes no Credits. A successful check returns `data.id` and `data.available: true`, meaning positive evidence of availability on the current channel—not a guarantee that the next operation will succeed. If availability cannot be confirmed, `503 availability_unknown` is returned instead of `false`; other errors are not negative availability results either. See the [precheck procedure and error handling](docs/suno_audios_generation_api_integration_guide.md#audio-availability-precheck-beta).
+Before an extension or cover, optionally call `POST /suno/availability` with exactly one UUID: the completed song's `audio_id` (not `task_id`), or a `persona_id` on a channel supporting voice checks. Use the original application and caller for private resources. The authenticated check is synchronous and currently consumes no Credits. `data.available: true` is positive evidence, not a guarantee of generation success. A private cloned voice whose creating account is confirmed offline can return HTTP 200 with `data.available: false`; an inconclusive check returns `503 availability_unknown`. Song checks still return only positive availability. See the [precheck procedure](docs/suno_audios_generation_api_integration_guide.md#audio-availability-precheck-beta) and [full availability guide](https://platform.acedata.cloud/documents/suno-availability-integration?lang=en).
 
 ### Persona management
 
@@ -227,7 +239,7 @@ For async actions, `async=false` does not make them synchronous. Poll `POST /sun
 - For new-track commits, optional `name`, nonnegative `gain` (default 1), and non-overlapping `start_beats` / `end_beats` control placement. Defaults use the source clip's start and the candidate's actual duration. Replacement commits target the original track containing the unique source clip and must omit `start_beats` and `end_beats`.
 - Rendering accepts `lyrics` (default `[Instrumental]`), `tags`, and an optional beat range. Without a range it uses the earliest and latest audible clips; muted clips are excluded and solo tracks take precedence. An empty or inaudible project cannot be rendered.
 
-The generation model enums are `chirp-v3-5`, `chirp-v4`, `chirp-v4-5`, `chirp-v4-5-plus`, `chirp-v5`, `chirp-v5-5`, `chirp-v6`, `chirp-v6-wild`, and `chirp-v6-mini`. Passing validation does not guarantee that the model supports the selected operation; check the terminal task result. There is no automatic model substitution.
+For new projects, explicitly choose `chirp-v6`, `chirp-v6-wild` or `chirp-v6-mini`. The older model aliases remain accepted for existing integrations, including `chirp-v3-0`, but are marked deprecated in the schema. Passing validation does not guarantee that the model supports the selected operation; check the terminal task result. There is no automatic model substitution.
 
 ### Beta limitations and recovery
 

@@ -1,89 +1,49 @@
 # Suno Timing API Integration Guide
 
-SUNO allows us to perform secondary creation on generated music, obtaining the lyrics and audio timeline. This document explains how to integrate with the related API.
+Use `POST /suno/timing` to align a completed song's lyrics to its audio. Supply its song UUID as `audio_id`, not the generation task ID. Get a [General application key](../README.md#get-an-api-key), generate a song first, and replace the recorded Window Lights ID below with your own source.
 
-This API has only one input parameter, which is `audio_id`, the official generated song ID.
-
-Here, the `audio_id` we input is `ec13e502-d043-4eb2-92ee-e900c6da69d1`.
-
-```python
-import requests
-
-url = "https://api.acedata.cloud/suno/timing"
-
-headers = {
-    "accept": "application/json",
-    "authorization": "Bearer {token}",
-    "content-type": "application/json"
-}
-
-payload = {
-    "audio_id": "ec13e502-d043-4eb2-92ee-e900c6da69d1"
-}
-
-response = requests.post(url, json=payload, headers=headers)
-print(response.text)
+```bash
+curl --fail-with-body --silent --show-error https://api.acedata.cloud/suno/timing \
+  --header "Authorization: Bearer $ACEDATACLOUD_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{"audio_id":"3f8c1800-7a96-4a2b-811f-5fee716a9e32"}'
 ```
 
-Excerpt of the result:
+Recorded response excerpt. Arrays are shortened; the displayed values are actual results, not a complete transcript.
 
-```
+```json
 {
   "success": true,
-  "task_id": "ccf72cca-1c82-4580-8575-bb141c7e8e48",
-  "trace_id": "d8e0b7c3-6d24-4ed9-98ac-ffe683576a75",
+  "task_id": "192b701b-8050-40f4-960c-29b54fd4822a",
+  "trace_id": "b177ad51-617a-452a-a4ff-1115e8d2b347",
   "data": {
     "aligned_words": [
-      {
-        "word": "[Verse]\nSnowflakes ",
-        "success": true,
-        "start_s": 2.63,
-        "end_s": 3.43,
-        "p_align": 0.531
-      },
-      {
-        "word": "dance ",
-        "success": true,
-        "start_s": 3.43,
-        "end_s": 3.91,
-        "p_align": 0.911
-      },
-      {
-        "word": "on ",
-        "success": true,
-        "start_s": 3.91,
-        "end_s": 4.35,
-        "p_align": 0.937
-      },
-      {
-        "word": "rooftops ",
-        "success": true,
-        "start_s": 4.35,
-        "end_s": 5.11,
-        "p_align": 0.366
-      },
-      {
-        "word": "high\n",
-        "success": true,
-        "start_s": 5.11,
-        "end_s": 6.25,
-        "p_align": 0.969
-      },
-      ...
+      {"word":"[Verse]\nWindow ","success":true,"start_s":13.097,"end_s":13.727,"p_align":0.99},
+      {"word":"lights ","success":true,"start_s":13.91583,"end_s":14.86,"p_align":0.99},
+      {"word":"across ","success":true,"start_s":14.99667,"end_s":15.7,"p_align":0.99}
     ],
-    "waveform_data": [0.02138, 0.02193, 0.01806, 0.16597, 0.15168, 0.14243, ...],
-    "hoot_cer": 0.35013262599469497,
-    "is_streamed": false
+    "waveform_data": [0.14492, 0.20651, 0.1787],
+    "hoot_cer": 0.15671641791044777,
+    "is_streamed": false,
+    "aligned_lyrics": [
+      {
+        "text": "Window lights across the bay",
+        "start_s": 13.097,
+        "end_s": 16.188,
+        "section": "Verse",
+        "words": [
+          {"text":"Window","start_s":13.097,"end_s":13.727},
+          {"text":" lights","start_s":13.727,"end_s":14.86},
+          {"text":" across","start_s":14.86,"end_s":15.68},
+          {"text":" the","start_s":15.7,"end_s":15.94},
+          {"text":" bay","start_s":15.948,"end_s":16.188}
+        ]
+      }
+    ]
   }
 }
 ```
 
-### Explanation of the aligned_words Field
+`aligned_words` provides raw word/phrase alignment: `word`, alignment `success`, `start_s`, `end_s`, and `p_align` confidence from 0 to 1. `aligned_lyrics` groups timed words into lyric lines and sections for scrolling lyrics. Its boundaries need not match every raw word boundary. All times are seconds from the source audio's start; `waveform_data` contains waveform samples.
 
-As can be seen, `data.aligned_words` is an array of objects, each representing a word or phrase with timing information.
-
-- `word`: The actual word or phrase in the lyrics
-- `success`: Boolean indicating whether the alignment of this word was successful
-- `start_s`: Start time of the word
-- `end_s`: End time of the word
-- `p_align`: Probability or confidence score of the alignment, ranging from 0 to 1
+Use these times **and listening** to select a complete phrase for replacement, not fixed array indexes. Recheck the chosen edited song's timing before editing again: lyric metadata is not proof of what was actually sung. See the [replacement procedure](suno_audios_generation_api_integration_guide.md#replace-section) and [full timing guide](https://platform.acedata.cloud/documents/suno-timing-integration?lang=en).

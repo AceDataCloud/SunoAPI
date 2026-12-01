@@ -1,43 +1,26 @@
-# Suno MP4 API Integration Instructions
+# Suno MP4 API Integration Guide
 
-> **Example URL note:** Media hosts in historical response snapshots are normalized to `media.example.com` for publication. These URLs show response structure and are not downloadable assets. Terminal audio and WAV results preferentially use an Ace Data Cloud CDN URL; if persistence fails, the original media URL may be retained, so download important results promptly. Intermediate preview URLs are not persisted.
+Request a video export of a completed song with `POST /suno/mp4` and its `audio_id`, not the generation task ID. Use the [General application key](../README.md#get-an-api-key) and replace the recorded Window Lights source below with your own authorized song.
 
-SUNO allows us to obtain the official generated MP4 link for the generated music. This document explains the integration method for the related API.
-
-This API has only one input parameter, which is `audio_id`, the official generated song ID.
-
-The `audio_id` we input here is `275113ab-fe5c-4bca-a33c-0cca96b39fa6`.
-
-```python
-import requests
-
-url = "https://api.acedata.cloud/suno/mp4"
-
-headers = {
-    "accept": "application/json",
-    "authorization": "Bearer {token}",
-    "content-type": "application/json"
-}
-
-payload = {
-    "audio_id": "275113ab-fe5c-4bca-a33c-0cca96b39fa6"
-}
-
-response = requests.post(url, json=payload, headers=headers)
-print(response.text)
+```bash
+curl --fail-with-body --silent --show-error https://api.acedata.cloud/suno/mp4 \
+  --header "Authorization: Bearer $ACEDATACLOUD_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --data '{"audio_id":"3f8c1800-7a96-4a2b-811f-5fee716a9e32"}'
 ```
 
-The result is as follows:
+The recorded request was denied; it did **not** produce a playable MP4:
 
-```
+```json
 {
-  "success": true,
-  "task_id": "03ae7cca-c3a2-40a0-98b2-8f33426af438",
-  "trace_id": "848d8d5a-d6bb-4e16-bb29-768c22cf1b3b",
-  "data": {
-    "video_url": "https://media.example.com/suno/275113ab-fe5c-4bca-a33c-0cca96b39fa6.mp4"
+  "success": false,
+  "task_id": "f9308100-cf48-43d2-9d3c-e523ccd57311",
+  "trace_id": "d0683bbb-17a3-4113-ac06-850550931b49",
+  "error": {
+    "code": "api_error",
+    "message": "Music processing was denied. Contact support with the trace ID."
   }
 }
 ```
 
-As can be seen, the `video_url` field in `data` is the MP4 file link corresponding to the song.
+The documented success field is `data.video_url`, but a task ID alone is not evidence that an export succeeded. With `async: true` or `callback_url`, wait for the original task's `finished_at`, check `response.success`, and only then read `response.data.video_url`. Preserve the trace ID for support after a processing denial; do not loop through new paid submissions. See the [task procedure](suno_tasks_api_integration_guide.md) and [MP4 reference](https://platform.acedata.cloud/documents/suno-mp4?lang=en).
