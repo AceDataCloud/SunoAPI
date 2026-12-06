@@ -46,7 +46,7 @@ The task envelopes below illustrate submission and polling with placeholder `TAS
 }
 ```
 
-Save `task_id` and query that same task.
+Save the returned `task_id` and use it in the [task query](#query-the-task) below. While `finished_at` is missing or null, wait a few seconds and query the same ID again. Once the task finishes, check `response.success` and each song's state. The playable links for successful songs are in `response.data[*].audio_url`.
 
 ### Query the task
 
@@ -75,8 +75,6 @@ curl --fail-with-body --silent --show-error https://api.acedata.cloud/suno/tasks
   "finished_at": null
 }
 ```
-
-Query again after a few seconds while processing continues.
 
 ### Completed response JSON
 
@@ -121,9 +119,7 @@ Query again after a few seconds while processing continues.
 }
 ```
 
-Continue while `finished_at` is null or absent. When the task finishes, inspect `response.success` and the result state. On success, open `response.data[*].audio_url`. On failure, inspect `response.error` and retain the original task ID for support.
-
-Keep querying the original task after a timeout or page reload. Submit again when you intend to start another generation.
+After a timeout or page reload, resume the query with the saved ID. If the task failed, inspect `response.error` and keep the original ID for support.
 
 ## Model selection
 
