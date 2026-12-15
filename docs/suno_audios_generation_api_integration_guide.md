@@ -11,6 +11,8 @@ Create songs and edit completed audio with `POST https://api.acedata.cloud/suno/
 | `chirp-v6` | Default song generation and editing |
 | `chirp-v6-wild` | Experimental styles and arrangements |
 | `chirp-v6-mini` | Fast iteration on ideas |
+| `chirp-v6.1` | Clearer vocals and more control over the arrangement |
+| `chirp-v6.1-wild` | Explore different styles and arrangements |
 
 Omitting `model` defaults to `chirp-v6`. Previous model aliases remain accepted for existing integrations at their previous rates, but are deprecated choices for new integrations. Do not substitute a different model automatically when an operation fails. For `remaster`, omit `model`; its source-based result may also omit the model field.
 

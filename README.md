@@ -128,6 +128,8 @@ After a timeout or page reload, resume the query with the saved ID. If the task 
 | `chirp-v6` | Default for general song generation and editing |
 | `chirp-v6-wild` | Experimental styles and arrangements |
 | `chirp-v6-mini` | Fast iteration on ideas |
+| `chirp-v6.1` | Clearer vocals and more control over the arrangement |
+| `chirp-v6.1-wild` | Explore different styles and arrangements |
 
 Omitting `model` on `/suno/audios` defaults to `chirp-v6`; new integrations should use the v6 family. Existing integrations can keep their previous aliases and rates. In custom mode, v6 accepts lyrics up to 5,000 characters, styles up to 1,000 characters, and titles up to 100 characters. Simple mode accepts a `prompt` up to 500 characters. A requested `duration` is a hint, not a guaranteed length; use each returned song's actual `duration`.
 
@@ -237,7 +239,7 @@ For async actions, `async=false` does not make them synchronous. Poll `POST /sun
 - For new-track commits, optional `name`, nonnegative `gain` (default 1), and non-overlapping `start_beats` / `end_beats` control placement. Defaults use the source clip's start and the candidate's actual duration. Replacement commits target the original track containing the unique source clip and must omit `start_beats` and `end_beats`.
 - Rendering accepts `lyrics` (default `[Instrumental]`), `tags`, and an optional beat range. Without a range it uses the earliest and latest audible clips; muted clips are excluded and solo tracks take precedence. An empty or inaudible project cannot be rendered.
 
-For new projects, explicitly choose `chirp-v6`, `chirp-v6-wild` or `chirp-v6-mini`. The older model aliases remain accepted for existing integrations, including `chirp-v3-0`, but are marked deprecated in the schema. Passing validation does not guarantee that the model supports the selected operation; check the terminal task result. There is no automatic model substitution.
+For new projects, explicitly choose `chirp-v6.1`, `chirp-v6.1-wild`, `chirp-v6`, `chirp-v6-wild` or `chirp-v6-mini`. The older model aliases remain accepted for existing integrations, including `chirp-v3-0`, but are marked deprecated in the schema. Passing validation does not guarantee that the model supports the selected operation; check the terminal task result. There is no automatic model substitution.
 
 ### Beta limitations and recovery
 
