@@ -2,7 +2,7 @@
 
 Create songs from a short description or your own lyrics through Ace Data Cloud.
 
-[API documentation](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/suno?utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/suno-audios-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
+[API documentation](https://platform.acedata.cloud/documents/suno-audios-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [Models and pricing](https://platform.acedata.cloud/services/suno?tab=pricing&lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) · [中文文档](https://platform.acedata.cloud/documents/suno-audios-integration?lang=zh-cn&utm_source=github&utm_medium=referral&utm_campaign=evergreen)
 
 ## Get an API key
 
@@ -132,6 +132,8 @@ After a timeout or page reload, resume the query with the saved ID. If the task 
 | `chirp-v6.1-wild` | Explore different styles and arrangements |
 
 Omitting `model` on `/suno/audios` defaults to `chirp-v6`; new integrations should use the v6 family. Existing integrations can keep their previous aliases and rates. In custom mode, v6 accepts lyrics up to 5,000 characters, styles up to 1,000 characters, and titles up to 100 characters. Simple mode accepts a `prompt` up to 500 characters. A requested `duration` is a hint, not a guaranteed length; use each returned song's actual `duration`.
+
+To select either V6.1 alias outside HTTP, see [the CLI and MCP procedure](docs/suno_audios_generation_api_integration_guide.md#choose-v61-in-the-cli-or-mcp).
 
 ## APIs and Guides
 
