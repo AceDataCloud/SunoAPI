@@ -190,6 +190,13 @@ For `/suno/audios` with `action: "replace_section"`, send the selected interval'
 
 Failed requests are not charged; applicable discounts follow the actual bill. `all_stems` and `extract_stem` retain their own prices. See the [lyrics](docs/suno_lyrics_generation_api_integration_guide.md), [voices](docs/suno_voices_api_integration_guide.md), and [stem separation](docs/suno_audios_generation_api_integration_guide.md#vocal-and-instrument-separation) guides.
 
+### Credit reservations
+
+- `/suno/audios` reserves 0.56 Credits before a `generate` request with `custom: true` and `max_mode: true`.
+- `/suno/upload` reserves 0.06 Credits before a request with `mode: "enhanced"`.
+
+These are reservations against the application balance, not the final fees. Check [current Suno pricing](https://platform.acedata.cloud/services/suno?tab=pricing&lang=en) for the selected operation.
+
 ### Covers with a private voice
 
 For a voice created through `/suno/voices`, first upload the original song to `/suno/upload` with `mode: "standard"` and the voice's `persona_id`. Then call `/suno/audios` with `action: "upload_cover"`, the returned `data.audio_id`, and the same `persona_id`. All three steps must use the same service channel. Do not reuse an audio ID uploaded without that voice association or combine `persona_id` with enhanced upload mode. `vocal_gender` is not required and cannot replace the voice ID. Follow the [private-voice cover procedure](docs/suno_voices_api_integration_guide.md#cover-a-song-with-a-private-voice).
