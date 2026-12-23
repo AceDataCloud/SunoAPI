@@ -133,7 +133,7 @@ After a timeout or page reload, resume the query with the saved ID. If the task 
 
 Omitting `model` on `/suno/audios` defaults to `chirp-v6`; new integrations should use the v6 family. Existing integrations can keep their previous aliases and rates. In custom mode, v6 accepts lyrics up to 5,000 characters, styles up to 1,000 characters, and titles up to 100 characters. Simple mode accepts a `prompt` up to 500 characters. A requested `duration` is a hint, not a guaranteed length; use each returned song's actual `duration`.
 
-To select either V6.1 alias outside HTTP, see [the CLI and MCP procedure](docs/suno_audios_generation_api_integration_guide.md#choose-v61-in-the-cli-or-mcp).
+To select either V6.1 alias from the command line, see [the CLI procedure](docs/suno_audios_generation_api_integration_guide.md#choose-v61-in-the-cli).
 
 ## APIs and Guides
 
@@ -215,9 +215,9 @@ Create a reusable music model from 6–24 authorized audio files, query its stat
 
 ## Studio Projects (Beta)
 
-Use `POST /suno/projects` to manage versioned multitrack projects. The [public API reference](https://platform.acedata.cloud/documents/suno-projects?utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [integration guide](https://platform.acedata.cloud/documents/suno-projects-integration?utm_source=github&utm_medium=referral&utm_campaign=evergreen) contain the complete schema and recorded examples.
+Use `POST /suno/projects` to manage versioned multitrack projects. The [public API reference](https://platform.acedata.cloud/documents/suno-projects?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) and [integration guide](https://platform.acedata.cloud/documents/suno-projects-integration?lang=en&utm_source=github&utm_medium=referral&utm_campaign=evergreen) contain the complete schema and recorded examples.
 
-Send `Authorization: Bearer YOUR_API_KEY`, `Content-Type: application/json`, and an `Idempotency-Key` of 1–128 characters for every action except `retrieve`. Use a new key for each new operation. The same key and request replay the original success or failure without regenerating; changing the request under the same key returns 409. If submission times out, query the original task or replay with the same key before considering a new paid operation.
+Send `Authorization: Bearer YOUR_API_KEY` and `Content-Type: application/json`. Each write is an independent operation. If a submission times out or its outcome is uncertain, query the original task or retrieve the project to check its current state. Do not automatically repeat the write; it could duplicate the operation and its charge.
 
 ### Project workflow
 

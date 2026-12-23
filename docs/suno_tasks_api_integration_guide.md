@@ -70,7 +70,7 @@ The same `POST /suno/tasks` request with `action=retrieve` also polls the `task_
 
 Read uploaded audio IDs from `response.data.candidate.audio_id`, generated candidates from `response.data.candidates[]` and their `response.data.operation_id`, and rendered audio from `response.data.audio_id` and `response.data.audio_url`. After `add_track` or `commit_candidate`, use the new `response.data.version_id` for later project operations. Project task results are objects, not song arrays.
 
-If a submission times out, query the original task or replay the same project request with its original `Idempotency-Key`; do not submit a new paid generation while its result is uncertain. See the [project workflow and limitations](../README.md#studio-projects-beta).
+If a submission times out, query the original task or retrieve the project to check its current state. Do not repeat the write while its outcome is uncertain. See the [project workflow and limitations](../README.md#studio-projects-beta).
 
 ## Errors
 

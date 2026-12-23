@@ -18,7 +18,7 @@ Omitting `model` defaults to `chirp-v6`. Previous model aliases remain accepted 
 
 Simple generation uses `custom: false` and a `prompt` of at most 500 characters. For v6 custom generation, use `custom: true`, lyrics up to 5,000 characters, a style up to 1,000 characters, and a title up to 100 characters. `negative_tags` excludes styles in custom mode or section replacement; keep it concise even though the API sets no fixed character limit.
 
-## Choose V6.1 in the CLI or MCP
+## Choose V6.1 in the CLI
 
 Install [`suno-cli`](https://pypi.org/project/suno-cli/), export your General Application key as `ACEDATACLOUD_API_TOKEN`, and run `suno models` to list the available models. For an asynchronous instrumental, submit once:
 
@@ -26,7 +26,7 @@ Install [`suno-cli`](https://pypi.org/project/suno-cli/), export your General Ap
 suno generate "A piano duet at dawn" --model chirp-v6.1 --instrumental --async --json
 ```
 
-Save the returned `task_id` and run `suno task "$TASK_ID"` with that ID until the task finishes. To try Wild, use `--model chirp-v6.1-wild` on a new request. In an [MCP client](https://platform.acedata.cloud/documents/suno-mcp?lang=en), pass the same `model` to `suno_generate_music` or `suno_generate_custom_music`. `suno_list_models` lists the available aliases; with the default configuration, omitting `model` selects `chirp-v6`.
+Save the returned `task_id` and run `suno task "$TASK_ID"` with that ID until the task finishes. To try Wild, use `--model chirp-v6.1-wild` on a new request.
 
 ## Custom generation
 
